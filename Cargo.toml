@@ -8,6 +8,6 @@ anyhow = "1.0.105"
 askama = "0.16.1"
 axum = { version = "0.8.9", features = ["default"] }
 tokio = { version = "1.55.1", features = ["macros", "rt", "rt-multi-thread"] }
-tower-http = { version = "0.7.1", features = ["trace"] }
+tower-http = { version = "0.7.1", features = ["request-id", "trace"] }
 tracing = "0.1.45"
-tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
