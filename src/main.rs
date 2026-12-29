@@ -4,8 +4,8 @@ use axum::http::StatusCode;
 use axum::response::{Html, IntoResponse};
 use axum::routing::get;
 use std::env;
-use tower_http::trace::TraceLayer;
-use tracing::{info, warn};
+use tower_http::trace::{DefaultMakeSpan, DefaultOnResponse, TraceLayer};
+use tracing::{Level, info, warn};
 use tracing_subscriber::EnvFilter;
 
 #[derive(Template)]
@@ -41,7 +41,7 @@ fn render(template: PageTemplate) -> impl IntoResponse {
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     // Initialize tracing with configured level
-    let log_level = env::var("LOG_LEVEL").unwrap_or_else(|_| "DEBUG".to_string());
+    let log_level = env::var("LOG_LEVEL").unwrap_or_else(|_| "INFO".to_string());
     println!("Setting log level to: {log_level}");
 
     // Create a simple filter that enables the specified log level
@@ -58,10 +58,17 @@ async fn main() -> anyhow::Result<()> {
         warn!("LOG_LEVEL={log_level} is not a valid log filter; using info");
     }
 
+    // One INFO line per request, logged when the response is ready. The span carries
+    // method and uri; it is at ERROR level so that it is also attached to errors
+    // when LOG_LEVEL is warn or error.
+    let trace_layer = TraceLayer::new_for_http()
+        .make_span_with(DefaultMakeSpan::new().level(Level::ERROR))
+        .on_response(DefaultOnResponse::new().level(Level::INFO));
+
     let app = Router::new()
         .route("/", get(index))
         .route("/{*all}", get(page))
-        .layer(TraceLayer::new_for_http());
+        .layer(trace_layer);
     let listener = tokio::net::TcpListener::bind("127.0.0.1:3001").await?;
     info!("Web-server started...");
     axum::serve(listener, app).await?;
