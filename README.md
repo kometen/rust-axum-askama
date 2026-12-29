@@ -10,4 +10,7 @@ cd rust-axum-askama
 cargo run
 ```
 
-Logs are printed to the console. Default log-level is `info`. If different log-level is desired start with `LOG_LEVEL=DEBUG cargo run`.
+Logs are printed to the console. Default log-level is `info`. If different log-level is desired start with
+
+```LOG_LEVEL=DEBUG cargo run```
+
