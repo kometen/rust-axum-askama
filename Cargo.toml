@@ -1,0 +1,11 @@
+[package]
+name = "rust-axum-askama"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.105"
+askama = "0.16.1"
+axum = { version = "0.8.9", features = ["default"] }
+log = "0.4.35"
+tokio = { version = "1.55.1", features = ["macros", "rt", "rt-multi-thread"] }
