@@ -398,7 +398,6 @@ dependencies = [
  "anyhow",
  "askama",
  "axum",
- "log",
  "tokio",
  "tracing",
  "tracing-subscriber",
