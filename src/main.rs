@@ -1,20 +1,34 @@
-use std::env;
 use askama::Template;
+use axum::Router;
 use axum::http::StatusCode;
 use axum::response::{Html, IntoResponse};
-use axum::Router;
 use axum::routing::get;
+use std::env;
+use tower_http::trace::TraceLayer;
 use tracing::{info, warn};
 use tracing_subscriber::EnvFilter;
 
 #[derive(Template)]
 #[template(path = "index.html")]
-struct IndexTemplate {
+struct PageTemplate {
     title: String,
 }
 
 async fn index() -> impl IntoResponse {
-    let template = IndexTemplate { title: "minimalisten".into() };
+    let template = PageTemplate {
+        title: "minimalisten".into(),
+    };
+    render(template)
+}
+
+async fn page() -> impl IntoResponse {
+    let template = PageTemplate {
+        title: "ukjente stier".into(),
+    };
+    render(template)
+}
+
+fn render(template: PageTemplate) -> impl IntoResponse {
     match template.render() {
         Ok(html) => Html(html).into_response(),
         Err(err) => {
@@ -44,8 +58,11 @@ async fn main() -> anyhow::Result<()> {
         warn!("LOG_LEVEL={log_level} is not a valid log filter; using info");
     }
 
-    let app = Router::new().route("/", get(index));
-    let listener = tokio::net::TcpListener::bind("0.0.0.0:3001").await?;
+    let app = Router::new()
+        .route("/", get(index))
+        .route("/{*all}", get(page))
+        .layer(TraceLayer::new_for_http());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:3001").await?;
     info!("Web-server started...");
     axum::serve(listener, app).await?;
     Ok(())
