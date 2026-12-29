@@ -1,0 +1,38 @@
+#!/bin/sh
+
+# PROVIDE: rust_axum_askama
+# REQUIRE: DAEMON NETWORKING
+# KEYWORD: shutdown
+
+# Set in /etc/rc.conf, for example with sysrc:
+#
+# rust_axum_askama_enable    Set to YES to start at boot. Default: NO
+# rust_axum_askama_runas     User to run as. Default: www
+# rust_axum_askama_loglevel  Log level. Default: INFO
+# rust_axum_askama_logfile   Default: /var/log/rust_axum_askama.log
+
+. /etc/rc.subr
+
+name=rust_axum_askama
+rcvar=rust_axum_askama_enable
+desc="rust-axum-askama web-server"
+
+load_rc_config $name
+
+: ${rust_axum_askama_enable:=NO}
+# Not called _user: rc.subr would then run daemon(8) itself as that user, and it
+# needs root to write the pidfile and the log
+: ${rust_axum_askama_runas:=www}
+: ${rust_axum_askama_loglevel:=INFO}
+: ${rust_axum_askama_logfile:=/var/log/rust_axum_askama.log}
+
+export LOG_LEVEL="$rust_axum_askama_loglevel"
+
+pidfile=/var/run/rust_axum_askama.pid
+command=/usr/sbin/daemon
+# -P  pidfile of daemon(8), which passes the stop signal on to the web-server
+# -R  restart the web-server 5 seconds after it exits
+# -H  reopen the log on SIGHUP, sent by newsyslog(8) after rotation
+command_args="-P $pidfile -R 5 -H -o $rust_axum_askama_logfile -u $rust_axum_askama_runas /usr/local/bin/rust-axum-askama"
+
+run_rc_command "$1"

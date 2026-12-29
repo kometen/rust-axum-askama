@@ -1,0 +1,8 @@
+/var/log/rust-axum-askama.log {
+    daily
+    rotate 14
+    compress
+    missingok
+    notifempty
+    copytruncate
+}

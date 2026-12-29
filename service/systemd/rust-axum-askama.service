@@ -1,0 +1,15 @@
+[Unit]
+Description=rust-axum-askama web-server
+After=network.target
+
+[Service]
+ExecStart=/usr/local/bin/rust-axum-askama
+# Change with: systemctl edit rust-axum-askama
+Environment=LOG_LEVEL=INFO
+# Run as an unprivileged user that only exists while the service is running
+DynamicUser=yes
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
